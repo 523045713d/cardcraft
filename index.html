@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CardCraft · Build a card · Send a wish</title>
+  <style>
+    /* ============================================
+       Design Tokens & Base Stationery Styling
+       ============================================ */
+    :root {
+      --bg-canvas: #faf4ef;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f4ebe4;
+      --border-soft: #e6d8cc;
+      --text-primary: #2f2522;
+      --text-secondary: #6d5b54;
+      --text-muted: #8c7a72;
+      --accent: #b83b3b;
+      --accent-soft: rgba(184, 59, 59, 0.12);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --shadow-sm: 0 2px 8px rgba(47, 37, 34, 0.06);
+      --shadow-md: 0 12px 30px -10px rgba(47, 37, 34, 0.16);
+      --shadow-card: 0 22px 44px -16px rgba(47, 37, 34, 0.24), 0 6px 14px -6px rgba(47, 37, 34, 0.12);
+      --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", "Palatino Linotype", serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-ui);
+      color: var(--text-primary);
+      background:
+        radial-gradient(circle at 10% 0%, #fffaf5 0%, transparent 45%),
+        radial-gradient(circle at 90% 100%, #f3e4d8 0%, transparent 45%),
+        var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ============================================
+       Header Bar
+       ============================================ */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 250, 246, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      background: linear-gradient(135deg, var(--accent), #e07a5f);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.3s ease;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      margin: 0;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .love-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .love-btn:hover {
+      border-color: #d9a19c;
+      background: #fff5f5;
+    }
+
+    .love-btn:active {
+      transform: scale(0.95);
+    }
+
+    .love-heart {
+      display: inline-block;
+    }
+
+    @keyframes heartPop {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.38); }
+      75%  { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+
+    .animate-pop {
+      animation: heartPop 0.36s ease;
+    }
+
+    /* ============================================
+       Viewer Mode Banner
+       ============================================ */
+    .viewer-banner {
+      max-width: 1140px;
+      margin: 1.25rem auto 0;
+      padding: 0 1.25rem;
+    }
+
+    .viewer-banner-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .viewer-banner-text {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    /* ============================================
+       Main Responsive Two-Column Layout
+       ============================================ */
+    .workspace {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 3rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .workspace.viewer-mode {
+      grid-template-columns: minmax(0, 520px);
+      justify-content: center;
+    }
+
+    .workspace.viewer-mode .config-column {
+      display: none;
+    }
+
+    .workspace.viewer-mode .preview-column {
+      position: static;
+    }
+
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+      }
+      .preview-column {
+        position: static !important;
+      }
+    }
+
+    /* ============================================
+       Left Column: 3D Flip Greeting Card Preview
+       ============================================ */
+    .preview-column {
+      position: sticky;
+      top: 5.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .card-stage {
+      width: 100%;
+      max-width: 440px;
+      perspective: 1400px;
+    }
+
+    .greeting-card {
+      position: relative;
+      width: 100%;
+      min-height: 490px;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .greeting-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    /* Subtle paper grain */
+    .card-face::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.24;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.09) 0.6px, transparent 0.6px);
+      background-size: 7px 7px;
+      border-radius: var(--radius-lg);
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      border-radius: 18px;
+      padding: 1.75rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    }
+
+    /* ============================================
+       Border / Frame Styles
+       ============================================ */
+    .frame-minimalist {
+      border: 1.5px solid var(--card-accent, #b83b3b);
+    }
+
+    .frame-dashed {
+      border: 3px dashed var(--card-accent, #b83b3b);
+    }
+
+    .frame-double {
+      border: 4px double var(--card-accent, #b83b3b);
+      box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.25);
+    }
+
+    .frame-corner-stars {
+      border: 2px solid var(--card-accent, #b83b3b);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    }
+
+    .frame-corner-stars::before,
+    .frame-corner-stars::after {
+      content: "✦";
+      position: absolute;
+      font-size: 1.1rem;
+      color: var(--card-accent, #b83b3b);
+      line-height: 1;
+      pointer-events: none;
+    }
+    .frame-corner-stars::before {
+      top: 10px;
+      left: 12px;
+    }
+    .frame-corner-stars::after {
+      bottom: 10px;
+      right: 12px;
+    }
+
+    .frame-glow {
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        0 0 0 3px var(--card-accent-soft, rgba(184, 59, 59, 0.25)),
+        inset 0 0 28px rgba(255, 255, 255, 0.26);
+    }
+
+    /* Decorative corner & edge sticker slots (no headline overlap) */
+    .sticker-slot {
+      position: absolute;
+      display: flex;
+      gap: 0.28rem;
+      font-size: 1.35rem;
+      line-height: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.16));
+      z-index: 2;
+    }
+
+    .slot-tl { top: 12px; left: 14px; }
+    .slot-tr { top: 12px; right: 14px; }
+    .slot-bl { bottom: 12px; left: 14px; }
+    .slot-br { bottom: 12px; right: 14px; }
+    .slot-tc { top: 12px; left: 50%; transform: translateX(-50%); }
+    .slot-bc { bottom: 12px; left: 50%; transform: translateX(-50%); }
+
+    @keyframes stickerPop {
+      0%   { transform: scale(0.4); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .sticker-emoji {
+      display: inline-block;
+      animation: stickerPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Front Cover Content */
+    .front-content {
+      margin: auto 0;
+      padding: 1.75rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .holiday-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--card-badge-bg, rgba(0, 0, 0, 0.08));
+      color: var(--card-badge-text, inherit);
+    }
+
+    .front-icon {
+      font-size: 3.2rem;
+      line-height: 1.1;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12));
+    }
+
+    .front-headline {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 4vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+    }
+
+    .front-subtitle {
+      margin: 0;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      max-width: 280px;
+      opacity: 0.88;
+    }
+
+    .card-footer-meta {
+      padding-top: 0.75rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      opacity: 0.68;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid currentColor;
+      border-top-color: rgba(128, 128, 128, 0.25);
+    }
+
+    /* Inside Message (Back Face) */
+    .inside-content {
+      margin: auto 0;
+      padding: 1.25rem 0.6rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+    }
+
+    .inside-to {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-weight: 700;
+      font-style: italic;
+    }
+
+    .inside-message {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.7;
+      max-width: 310px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      opacity: 0.95;
+    }
+
+    .inside-from {
+      margin: 0.25rem 0 0;
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 600;
+    }
+
+    .preview-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: -0.4rem 0 0;
+    }
+
+    /* Action Buttons under card */
+    .action-bar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.7rem 1.15rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+      flex: 1 1 auto;
+      box-shadow: 0 6px 18px -6px var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+      filter: brightness(1.08);
+    }
+
+    /* ============================================
+       Right Column: 5-Step Configurator Panels
+       ============================================ */
+    .config-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .step-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .step-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .step-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .step-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .grid-holidays {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 0.55rem;
+    }
+
+    .grid-flavors {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 0.55rem;
+    }
+
+    .grid-borders {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      gap: 0.55rem;
+    }
+
+    .grid-stickers {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.68rem 0.8rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+
+    .option-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .option-btn.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .option-sticker {
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      gap: 0.25rem;
+      padding: 0.6rem 0.35rem;
+    }
+
+    .option-sticker .sticker-ico {
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    .option-sticker .sticker-name {
+      font-size: 0.72rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .swatch-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      flex-shrink: 0;
+    }
+
+    /* Form Fields (Step 5) */
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    @media (max-width: 520px) {
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    .field-label-row .field-label {
+      margin-bottom: 0;
+    }
+
+    .char-counter {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .char-counter.at-limit {
+      color: #c93b3b;
+    }
+
+    .text-input, .text-area {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-soft);
+      background: #fffcfa;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .text-input:focus, .text-area:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .text-area {
+      resize: vertical;
+      min-height: 108px;
+      line-height: 1.55;
+    }
+
+    /* ============================================
+       Share Modal
+       ============================================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(34, 24, 20, 0.5);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-soft);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .modal-desc {
+      margin: 0 0 1rem;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .share-row {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 0.4rem;
+    }
+
+    .share-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      padding: 0.4rem 0.5rem;
+      outline: none;
+      min-width: 0;
+    }
+
+    .copy-feedback {
+      margin: 0.65rem 0 0;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #1f7a4c;
+      text-align: center;
+      min-height: 1.2rem;
+    }
+
+    .modal-actions {
+      margin-top: 0.75rem;
+      display: flex;
+      justify-content: flex-end;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">💌</div>
+        <div>
+          <h1 class="brand-title">CardCraft</h1>
+          <p class="brand-subtitle">Build a card · Send a wish</p>
+        </div>
+      </div>
+
+      <button id="loveBtn" type="button" class="love-btn" aria-label="Send love">
+        <span id="loveCount">0</span>
+        <span id="loveHeart" class="love-heart" aria-hidden="true">❤️</span>
+        <span>Love</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Viewer Mode Banner (visible only when opened from a shared link) -->
+  <div id="viewerBanner" class="viewer-banner hidden">
+    <div class="viewer-banner-card">
+      <div class="viewer-banner-text">
+        <span aria-hidden="true">🎁</span>
+        <span>You received a handcrafted <strong>CardCraft</strong> greeting card! Click the card or tap <strong>Flip Card</strong> to read inside.</span>
+      </div>
+      <button id="makeOwnBtn" type="button" class="btn btn-primary" style="flex: 0 0 auto;">
+        Make your own CardCraft
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main id="workspace" class="workspace">
+
+    <!-- Left Column: Live 3D Flip Card Preview -->
+    <section class="preview-column" aria-label="Card preview">
+      <div class="card-stage">
+        <div id="greetingCard" class="greeting-card" role="button" tabindex="0" aria-label="Click to flip greeting card">
+
+          <!-- Front Cover -->
+          <div id="cardFront" class="card-face">
+            <div id="cardFrontInner" class="card-inner frame-minimalist">
+              <!-- Corner/Edge Sticker Slots -->
+              <div id="slotTL" class="sticker-slot slot-tl" aria-hidden="true"></div>
+              <div id="slotTC" class="sticker-slot slot-tc" aria-hidden="true"></div>
+              <div id="slotTR" class="sticker-slot slot-tr" aria-hidden="true"></div>
+              <div id="slotBL" class="sticker-slot slot-bl" aria-hidden="true"></div>
+              <div id="slotBC" class="sticker-slot slot-bc" aria-hidden="true"></div>
+              <div id="slotBR" class="sticker-slot slot-br" aria-hidden="true"></div>
+
+              <div class="front-content">
+                <span id="holidayPill" class="holiday-pill">
+                  <span id="pillIcon" aria-hidden="true">✨</span>
+                  <span id="pillText">Happy Holidays</span>
+                </span>
+                <div id="frontIcon" class="front-icon" aria-hidden="true">✨</div>
+                <h2 id="frontHeadline" class="front-headline">Happy Holidays</h2>
+                <p id="frontSubtitle" class="front-subtitle">Warm wishes for a bright and joyful season.</p>
+              </div>
+
+              <div class="card-footer-meta">
+                <span>CardCraft Edition</span>
+                <span id="frontFlavorTag">Vanilla Cream</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inside Message (Back Face) -->
+          <div id="cardBack" class="card-face card-back">
+            <div id="cardBackInner" class="card-inner frame-minimalist">
+              <div class="inside-content">
+                <p id="insideTo" class="inside-to hidden"></p>
+                <p id="insideMessage" class="inside-message"></p>
+                <p id="insideFrom" class="inside-from hidden"></p>
+              </div>
+
+              <div class="card-footer-meta">
+                <span id="backHolidayTag">Happy Holidays</span>
+                <span>With warm wishes</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <p class="preview-hint">Click the card or use Flip Card to switch between cover and inside message.</p>
+
+      <div class="action-bar">
+        <button id="flipBtn" type="button" class="btn">🔄 Flip Card</button>
+        <button id="resetBtn" type="button" class="btn">Reset</button>
+        <button id="sendBtn" type="button" class="btn btn-primary">Send My CardCraft ✨</button>
+      </div>
+    </section>
+
+    <!-- Right Column: 5-Step Configurator -->
+    <section class="config-column" aria-label="Card configurator">
+
+      <!-- Step 1: Choose Holiday -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-title-wrap">
+            <span class="step-badge">1</span>
+            <h2 class="step-title">Choose Holiday</h2>
+          </div>
+        </div>
+        <div id="holidayOptions" class="grid-holidays"></div>
+      </div>
+
+      <!-- Step 2: Choose Flavor / Color Palette -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-title-wrap">
+            <span class="step-badge">2</span>
+            <h2 class="step-title">Choose Flavor / Color Palette</h2>
+          </div>
+        </div>
+        <div id="flavorOptions" class="grid-flavors"></div>
+      </div>
+
+      <!-- Step 3: Choose Border / Frame Style -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-title-wrap">
+            <span class="step-badge">3</span>
+            <h2 class="step-title">Choose Border / Frame Style</h2>
+          </div>
+        </div>
+        <div id="borderOptions" class="grid-borders"></div>
+      </div>
+
+      <!-- Step 4: Add Decorations / Stickers -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-title-wrap">
+            <span class="step-badge">4</span>
+            <h2 class="step-title">Add Decorations / Stickers</h2>
+          </div>
+          <span id="stickerCount" class="step-meta">0 selected</span>
+        </div>
+        <div id="stickerOptions" class="grid-stickers"></div>
+      </div>
+
+      <!-- Step 5: Write a Message -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-title-wrap">
+            <span class="step-badge">5</span>
+            <h2 class="step-title">Write a Message</h2>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div>
+            <label for="toInput" class="field-label">To (optional)</label>
+            <input id="toInput" type="text" maxlength="40" class="text-input" placeholder="e.g. Sarah" />
+          </div>
+          <div>
+            <label for="fromInput" class="field-label">From (optional)</label>
+            <input id="fromInput" type="text" maxlength="40" class="text-input" placeholder="e.g. Alex" />
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label-row">
+            <label for="messageInput" class="field-label">Inside Message</label>
+            <span id="charCounter" class="char-counter">0 / 300</span>
+          </div>
+          <textarea id="messageInput" maxlength="300" class="text-area" placeholder="Write your warm holiday wish here..."></textarea>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Share Modal -->
+  <div id="shareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="shareModalTitle" class="modal-title">🎉 Your CardCraft is Ready</h3>
+        <button id="closeModalIcon" type="button" class="modal-close" aria-label="Close modal">✕</button>
+      </div>
+      <p class="modal-desc">
+        Copy this link and send it to someone special. Opening the link displays your exact card in preview mode.
+      </p>
+      <div class="share-row">
+        <input id="shareUrlInput" type="text" readonly class="share-input" aria-label="Shareable card link" />
+        <button id="copyLinkBtn" type="button" class="btn btn-primary" style="flex: 0 0 auto; padding: 0.55rem 1rem;">
+          Copy Link
+        </button>
+      </div>
+      <p id="copyFeedback" class="copy-feedback" aria-live="polite"></p>
+      <div class="modal-actions">
+        <button id="closeModalBtn" type="button" class="btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================
+         Configuration Catalogs
+         ============================================ */
+      const HOLIDAYS = [
+        {
+          id: 'happy-holidays',
+          name: 'Happy Holidays',
+          icon: '✨',
+          accent: '#2c6e7a',
+          headline: 'Happy Holidays',
+          subtitle: 'Warm wishes for a bright, cozy, and joyful season.'
+        },
+        {
+          id: 'christmas',
+          name: 'Christmas',
+          icon: '🎄',
+          accent: '#b83b3b',
+          headline: 'Merry Christmas',
+          subtitle: 'May your home be filled with warmth, peace, and cheer.'
+        },
+        {
+          id: 'thanksgiving',
+          name: 'Thanksgiving',
+          icon: '🦃',
+          accent: '#c46a2b',
+          headline: 'Happy Thanksgiving',
+          subtitle: 'Sending gratitude and warm wishes to you and yours.'
+        },
+        {
+          id: 'easter',
+          name: 'Easter',
+          icon: '🐰',
+          accent: '#7a63b3',
+          headline: 'Happy Easter',
+          subtitle: 'Wishing you a sunny spring full of joy and renewal.'
+        },
+        {
+          id: 'newyear',
+          name: 'New Year',
+          icon: '🎉',
+          accent: '#b8861e',
+          headline: 'Happy New Year',
+          subtitle: 'Cheers to fresh beginnings, health, and bright adventures.'
+        }
+      ];
+
+      const FLAVORS = [
+        {
+          id: 'strawberry',
+          name: 'Strawberry Blush',
+          swatch: '#f6b3bf',
+          bg: 'linear-gradient(145deg, #fff2f4 0%, #ffdbe2 55%, #f7bec9 100%)',
+          text: '#582430',
+          isDark: false
+        },
+        {
+          id: 'chocolate',
+          name: 'Rich Chocolate',
+          swatch: '#4a2f25',
+          bg: 'linear-gradient(145deg, #4b3128 0%, #36211a 55%, #261611 100%)',
+          text: '#f9ece2',
+          isDark: true
+        },
+        {
+          id: 'vanilla',
+          name: 'Vanilla Cream',
+          swatch: '#f2e4cb',
+          bg: 'linear-gradient(145deg, #fffdf8 0%, #f8eedc 55%, #eedec2 100%)',
+          text: '#4a3b2c',
+          isDark: false
+        },
+        {
+          id: 'matcha',
+          name: 'Matcha Mint',
+          swatch: '#a8cca2',
+          bg: 'linear-gradient(145deg, #f2faf1 0%, #d8edd5 55%, #badaB6 100%)',
+          text: '#244127',
+          isDark: false
+        },
+        {
+          id: 'blueberry',
+          name: 'Blueberry Night',
+          swatch: '#2c3a67',
+          bg: 'linear-gradient(145deg, #2d3e6e 0%, #1f2b50 55%, #161f3b 100%)',
+          text: '#eef3ff',
+          isDark: true
+        },
+        {
+          id: 'caramel',
+          name: 'Caramel Gold',
+          swatch: '#dfb06b',
+          bg: 'linear-gradient(145deg, #fff6e6 0%, #f5dfb8 55%, #e6c388 100%)',
+          text: '#4d3518',
+          isDark: false
+        }
+      ];
+
+      const BORDERS = [
+        { id: 'minimalist',   name: 'Minimalist',     cls: 'frame-minimalist' },
+        { id: 'dashed',       name: 'Dashed Festive', cls: 'frame-dashed' },
+        { id: 'double',       name: 'Double Classic', cls: 'frame-double' },
+        { id: 'corner-stars', name: 'Corner Stars',   cls: 'frame-corner-stars' },
+        { id: 'glow',         name: 'Clean Glow',     cls: 'frame-glow' }
+      ];
+
+      const STICKERS = [
+        { id: 'snowflake',  label: 'Snowflake',  icon: '❄️' },
+        { id: 'star',       label: 'Star',       icon: '⭐' },
+        { id: 'heart',      label: 'Heart',      icon: '❤️' },
+        { id: 'holly',      label: 'Holly',      icon: '🌿' },
+        { id: 'sparkles',   label: 'Sparkles',   icon: '✨' },
+        { id: 'gift',       label: 'Gift',       icon: '🎁' },
+        { id: 'candy-cane', label: 'Candy Cane', icon: '🍬' },
+        { id: 'bell',       label: 'Bell',       icon: '🔔' },
+        { id: 'tree',       label: 'Tree',       icon: '🎄' },
+        { id: 'flower',     label: 'Flower',     icon: '🌸' },
+        { id: 'fireworks',  label: 'Fireworks',  icon: '🎆' },
+        { id: 'ribbon',     label: 'Ribbon',     icon: '🎀' }
+      ];
+
+      const DEFAULT_MESSAGE_PLACEHOLDER = 'Wishing you warmth, laughter, and sweet moments all season long.';
+
+      const DEFAULT_STATE = {
+        holiday: 'happy-holidays',
+        flavor: 'vanilla',
+        border: 'double',
+        stickers: ['snowflake', 'sparkles', 'ribbon', 'star'],
+        to: '',
+        from: '',
+        message: '',
+        likes: 0
+      };
+
+      /* Single source of truth */
+      let cardState = cloneState(DEFAULT_STATE);
+
+      function cloneState(src) {
+        return {
+          holiday: src.holiday,
+          flavor: src.flavor,
+          border: src.border,
+          stickers: src.stickers.slice(),
+          to: src.to,
+          from: src.from,
+          message: src.message,
+          likes: src.likes || 0
+        };
+      }
+
+      /* ============================================
+         DOM References
+         ============================================ */
+      const el = {
+        workspace: document.getElementById('workspace'),
+        viewerBanner: document.getElementById('viewerBanner'),
+        makeOwnBtn: document.getElementById('makeOwnBtn'),
+        loveBtn: document.getElementById('loveBtn'),
+        loveCount: document.getElementById('loveCount'),
+        loveHeart: document.getElementById('loveHeart'),
+        greetingCard: document.getElementById('greetingCard'),
+        cardFront: document.getElementById('cardFront'),
+        cardBack: document.getElementById('cardBack'),
+        cardFrontInner: document.getElementById('cardFrontInner'),
+        cardBackInner: document.getElementById('cardBackInner'),
+        holidayPill: document.getElementById('holidayPill'),
+        pillIcon: document.getElementById('pillIcon'),
+        pillText: document.getElementById('pillText'),
+        frontIcon: document.getElementById('frontIcon'),
+        frontHeadline: document.getElementById('frontHeadline'),
+        frontSubtitle: document.getElementById('frontSubtitle'),
+        frontFlavorTag: document.getElementById('frontFlavorTag'),
+        backHolidayTag: document.getElementById('backHolidayTag'),
+        insideTo: document.getElementById('insideTo'),
+        insideMessage: document.getElementById('insideMessage'),
+        insideFrom: document.getElementById('insideFrom'),
+        slotTL: document.getElementById('slotTL'),
+        slotTC: document.getElementById('slotTC'),
+        slotTR: document.getElementById('slotTR'),
+        slotBL: document.getElementById('slotBL'),
+        slotBC: document.getElementById('slotBC'),
+        slotBR: document.getElementById('slotBR'),
+        flipBtn: document.getElementById('flipBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+        sendBtn: document.getElementById('sendBtn'),
+        holidayOptions: document.getElementById('holidayOptions'),
+        flavorOptions: document.getElementById('flavorOptions'),
+        borderOptions: document.getElementById('borderOptions'),
+        stickerOptions: document.getElementById('stickerOptions'),
+        stickerCount: document.getElementById('stickerCount'),
+        toInput: document.getElementById('toInput'),
+        fromInput: document.getElementById('fromInput'),
+        messageInput: document.getElementById('messageInput'),
+        charCounter: document.getElementById('charCounter'),
+        shareModal: document.getElementById('shareModal'),
+        shareUrlInput: document.getElementById('shareUrlInput'),
+        copyLinkBtn: document.getElementById('copyLinkBtn'),
+        copyFeedback: document.getElementById('copyFeedback'),
+        closeModalBtn: document.getElementById('closeModalBtn'),
+        closeModalIcon: document.getElementById('closeModalIcon')
+      };
+
+      /* ============================================
+         Unicode-safe Base64 URL Encoding / Decoding
+         ============================================ */
+      function encodeState(state) {
+        const compact = {
+          h: state.holiday,
+          f: state.flavor,
+          b: state.border,
+          s: state.stickers,
+          t: state.to,
+          r: state.from,
+          m: state.message
+        };
+        const json = JSON.stringify(compact);
+        const bytes = new TextEncoder().encode(json);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary)
+          .replace(/\+/g, '-')
+          .replace(/\//g, '_')
+          .replace(/=+$/, '');
+      }
+
+      function decodeState(raw) {
+        try {
+          if (!raw || typeof raw !== 'string') return null;
+          let b64 = raw.replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4 !== 0) {
+            b64 += '=';
+          }
+          const binary = atob(b64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          const json = new TextDecoder().decode(bytes);
+          const data = JSON.parse(json);
+
+          const validHoliday = HOLIDAYS.some(h => h.id === data.h) ? data.h : DEFAULT_STATE.holiday;
+          const validFlavor = FLAVORS.some(f => f.id === data.f) ? data.f : DEFAULT_STATE.flavor;
+          const validBorder = BORDERS.some(b => b.id === data.b) ? data.b : DEFAULT_STATE.border;
+          const validStickerIds = new Set(STICKERS.map(s => s.id));
+          const validStickers = Array.isArray(data.s)
+            ? data.s.filter(id => typeof id === 'string' && validStickerIds.has(id))
+            : [];
+
+          return {
+            holiday: validHoliday,
+            flavor: validFlavor,
+            border: validBorder,
+            stickers: validStickers,
+            to: typeof data.t === 'string' ? data.t.slice(0, 40) : '',
+            from: typeof data.r === 'string' ? data.r.slice(0, 40) : '',
+            message: typeof data.m === 'string' ? data.m.slice(0, 300) : '',
+            likes: 0
+          };
+        } catch (err) {
+          return null;
+        }
+      }
+
+      /* ============================================
+         Rendering Helpers (XSS-safe textContent)
+         ============================================ */
+      function clearElement(node) {
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      function renderControls() {
+        // Step 1: Holidays
+        clearElement(el.holidayOptions);
+        HOLIDAYS.forEach(function (h) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn' + (cardState.holiday === h.id ? ' is-active' : '');
+          btn.dataset.holiday = h.id;
+
+          const ico = document.createElement('span');
+          ico.textContent = h.icon;
+          ico.setAttribute('aria-hidden', 'true');
+
+          const lbl = document.createElement('span');
+          lbl.textContent = h.name;
+
+          btn.appendChild(ico);
+          btn.appendChild(lbl);
+          el.holidayOptions.appendChild(btn);
+        });
+
+        // Step 2: Flavors
+        clearElement(el.flavorOptions);
+        FLAVORS.forEach(function (f) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn' + (cardState.flavor === f.id ? ' is-active' : '');
+          btn.dataset.flavor = f.id;
+
+          const swatch = document.createElement('span');
+          swatch.className = 'swatch-dot';
+          swatch.style.background = f.swatch;
+
+          const lbl = document.createElement('span');
+          lbl.textContent = f.name;
+
+          btn.appendChild(swatch);
+          btn.appendChild(lbl);
+          el.flavorOptions.appendChild(btn);
+        });
+
+        // Step 3: Borders
+        clearElement(el.borderOptions);
+        BORDERS.forEach(function (b) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn' + (cardState.border === b.id ? ' is-active' : '');
+          btn.style.justifyContent = 'center';
+          btn.dataset.border = b.id;
+          btn.textContent = b.name;
+          el.borderOptions.appendChild(btn);
+        });
+
+        // Step 4: Stickers
+        clearElement(el.stickerOptions);
+        STICKERS.forEach(function (s) {
+          const active = cardState.stickers.indexOf(s.id) !== -1;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn option-sticker' + (active ? ' is-active' : '');
+          btn.dataset.sticker = s.id;
+          btn.title = s.label;
+
+          const ico = document.createElement('span');
+          ico.className = 'sticker-ico';
+          ico.textContent = s.icon;
+          ico.setAttribute('aria-hidden', 'true');
+
+          const name = document.createElement('span');
+          name.className = 'sticker-name';
+          name.textContent = s.label;
+
+          btn.appendChild(ico);
+          btn.appendChild(name);
+          el.stickerOptions.appendChild(btn);
+        });
+
+        el.stickerCount.textContent = cardState.stickers.length + ' selected';
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.substring(0, 2), 16);
+        const g = parseInt(clean.substring(2, 4), 16);
+        const b = parseInt(clean.substring(4, 6), 16);
+        return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha + ')';
+      }
+
+      function renderStickers() {
+        const slots = [el.slotTL, el.slotBR, el.slotTR, el.slotBL, el.slotTC, el.slotBC];
+        slots.forEach(clearElement);
+
+        cardState.stickers.forEach(function (id, index) {
+          const found = STICKERS.find(s => s.id === id);
+          if (!found) return;
+          const slot = slots[index % slots.length];
+          const span = document.createElement('span');
+          span.className = 'sticker-emoji';
+          span.textContent = found.icon;
+          slot.appendChild(span);
+        });
+      }
+
+      function renderCard() {
+        const holiday = HOLIDAYS.find(h => h.id === cardState.holiday) || HOLIDAYS[0];
+        const flavor = FLAVORS.find(f => f.id === cardState.flavor) || FLAVORS[0];
+        const border = BORDERS.find(b => b.id === cardState.border) || BORDERS[0];
+
+        // Dynamic theme accent
+        document.documentElement.style.setProperty('--accent', holiday.accent);
+        document.documentElement.style.setProperty('--accent-soft', hexToRgba(holiday.accent, 0.13));
+
+        // Card surfaces & text contrast
+        el.cardFront.style.background = flavor.bg;
+        el.cardFront.style.color = flavor.text;
+        el.cardBack.style.background = flavor.bg;
+        el.cardBack.style.color = flavor.text;
+
+        const accentOnCard = flavor.isDark ? '#f7d996' : holiday.accent;
+        const badgeBg = flavor.isDark ? 'rgba(255, 255, 255, 0.16)' : hexToRgba(holiday.accent, 0.14);
+
+        el.cardFront.style.setProperty('--card-accent', accentOnCard);
+        el.cardBack.style.setProperty('--card-accent', accentOnCard);
+        el.cardFront.style.setProperty('--card-accent-soft', hexToRgba(holiday.accent, 0.25));
+        el.cardBack.style.setProperty('--card-accent-soft', hexToRgba(holiday.accent, 0.25));
+        el.cardFront.style.setProperty('--card-badge-bg', badgeBg);
+        el.cardFront.style.setProperty('--card-badge-text', accentOnCard);
+
+        // Border frame classes
+        BORDERS.forEach(function (b) {
+          el.cardFrontInner.classList.remove(b.cls);
+          el.cardBackInner.classList.remove(b.cls);
+        });
+        el.cardFrontInner.classList.add(border.cls);
+        el.cardBackInner.classList.add(border.cls);
+
+        // Front cover text
+        el.pillIcon.textContent = holiday.icon;
+        el.pillText.textContent = holiday.name;
+        el.frontIcon.textContent = holiday.icon;
+        el.frontHeadline.textContent = holiday.headline;
+        el.frontSubtitle.textContent = holiday.subtitle;
+        el.frontFlavorTag.textContent = flavor.name;
+        el.backHolidayTag.textContent = holiday.name;
+
+        // Inside message (safe textContent)
+        const trimmedTo = cardState.to.trim();
+        if (trimmedTo) {
+          el.insideTo.textContent = 'To ' + trimmedTo + ',';
+          el.insideTo.classList.remove('hidden');
+        } else {
+          el.insideTo.classList.add('hidden');
+        }
+
+        const trimmedFrom = cardState.from.trim();
+        if (trimmedFrom) {
+          el.insideFrom.textContent = '— ' + trimmedFrom;
+          el.insideFrom.classList.remove('hidden');
+        } else {
+          el.insideFrom.classList.add('hidden');
+        }
+
+        el.insideMessage.textContent = cardState.message.trim()
+          ? cardState.message
+          : DEFAULT_MESSAGE_PLACEHOLDER;
+
+        // Stickers on cover edges
+        renderStickers();
+
+        // Sync inputs & counter
+        if (document.activeElement !== el.toInput) el.toInput.value = cardState.to;
+        if (document.activeElement !== el.fromInput) el.fromInput.value = cardState.from;
+        if (document.activeElement !== el.messageInput) el.messageInput.value = cardState.message;
+
+        el.charCounter.textContent = cardState.message.length + ' / 300';
+        el.charCounter.classList.toggle('at-limit', cardState.message.length >= 300);
+        el.loveCount.textContent = cardState.likes;
+      }
+
+      function renderAll() {
+        renderControls();
+        renderCard();
+      }
+
+      /* ============================================
+         Event Handlers
+         ============================================ */
+      el.holidayOptions.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-holiday]');
+        if (!btn) return;
+        cardState.holiday = btn.dataset.holiday;
+        renderAll();
+      });
+
+      el.flavorOptions.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-flavor]');
+        if (!btn) return;
+        cardState.flavor = btn.dataset.flavor;
+        renderAll();
+      });
+
+      el.borderOptions.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-border]');
+        if (!btn) return;
+        cardState.border = btn.dataset.border;
+        renderAll();
+      });
+
+      el.stickerOptions.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-sticker]');
+        if (!btn) return;
+        const id = btn.dataset.sticker;
+        const idx = cardState.stickers.indexOf(id);
+        if (idx !== -1) {
+          cardState.stickers.splice(idx, 1);
+        } else {
+          cardState.stickers.push(id);
+        }
+        renderAll();
+      });
+
+      el.toInput.addEventListener('input', function (e) {
+        cardState.to = e.target.value.slice(0, 40);
+        renderCard();
+      });
+
+      el.fromInput.addEventListener('input', function (e) {
+        cardState.from = e.target.value.slice(0, 40);
+        renderCard();
+      });
+
+      el.messageInput.addEventListener('input', function (e) {
+        cardState.message = e.target.value.slice(0, 300);
+        el.charCounter.textContent = cardState.message.length + ' / 300';
+        el.charCounter.classList.toggle('at-limit', cardState.message.length >= 300);
+        renderCard();
+      });
+
+      // Flip Card toggle
+      function toggleFlip() {
+        el.greetingCard.classList.toggle('is-flipped');
+      }
+
+      el.flipBtn.addEventListener('click', toggleFlip);
+      el.greetingCard.addEventListener('click', toggleFlip);
+      el.greetingCard.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleFlip();
+        }
+      });
+
+      // Love counter
+      el.loveBtn.addEventListener('click', function () {
+        cardState.likes += 1;
+        el.loveCount.textContent = cardState.likes;
+        el.loveHeart.classList.remove('animate-pop');
+        void el.loveHeart.offsetWidth;
+        el.loveHeart.classList.add('animate-pop');
+      });
+
+      // Reset
+      el.resetBtn.addEventListener('click', function () {
+        const currentLikes = cardState.likes;
+        cardState = cloneState(DEFAULT_STATE);
+        cardState.likes = currentLikes;
+        el.greetingCard.classList.remove('is-flipped');
+        renderAll();
+      });
+
+      // Share Modal
+      function openShareModal() {
+        const encoded = encodeState(cardState);
+        const url = new URL(window.location.href);
+        url.searchParams.set('card', encoded);
+        el.shareUrlInput.value = url.toString();
+        el.copyFeedback.textContent = '';
+        el.copyLinkBtn.textContent = 'Copy Link';
+        el.shareModal.classList.remove('hidden');
+      }
+
+      function closeShareModal() {
+        el.shareModal.classList.add('hidden');
+      }
+
+      el.sendBtn.addEventListener('click', openShareModal);
+      el.closeModalBtn.addEventListener('click', closeShareModal);
+      el.closeModalIcon.addEventListener('click', closeShareModal);
+      el.shareModal.addEventListener('click', function (e) {
+        if (e.target === el.shareModal) closeShareModal();
+      });
+
+      el.copyLinkBtn.addEventListener('click', function () {
+        const value = el.shareUrlInput.value;
+        function markCopied() {
+          el.copyFeedback.textContent = 'Copied! Ready to share.';
+          el.copyLinkBtn.textContent = 'Copied!';
+          setTimeout(function () {
+            el.copyLinkBtn.textContent = 'Copy Link';
+          }, 1800);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(value).then(markCopied).catch(function () {
+            fallbackCopy(value, markCopied);
+          });
+        } else {
+          fallbackCopy(value, markCopied);
+        }
+      });
+
+      function fallbackCopy(text, onSuccess) {
+        el.shareUrlInput.focus();
+        el.shareUrlInput.select();
+        try {
+          document.execCommand('copy');
+          onSuccess();
+        } catch (err) {
+          el.copyFeedback.textContent = 'Select the link above and copy manually.';
+        }
+      }
+
+      // Switch from Viewer Mode back to Editor Mode
+      el.makeOwnBtn.addEventListener('click', function () {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('card');
+        window.history.replaceState({}, '', url.toString());
+        el.workspace.classList.remove('viewer-mode');
+        el.viewerBanner.classList.add('hidden');
+        cardState = cloneState(DEFAULT_STATE);
+        el.greetingCard.classList.remove('is-flipped');
+        renderAll();
+      });
+
+      /* ============================================
+         Initialization / URL Hydration
+         ============================================ */
+      function init() {
+        const params = new URLSearchParams(window.location.search);
+        const sharedParam = params.get('card');
+        if (sharedParam) {
+          const decoded = decodeState(sharedParam);
+          if (decoded) {
+            cardState = decoded;
+            el.workspace.classList.add('viewer-mode');
+            el.viewerBanner.classList.remove('hidden');
+          }
+        }
+        renderAll();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
